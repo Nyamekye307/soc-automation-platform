@@ -1,0 +1,10 @@
+| Detection 2: Suspicious / encoded PowerShell (MITRE ATT&CK T1059.001)
+| Logic: PowerShell Script Block Logging (4104) showing encoded commands or common download/execution patterns
+| Note: reconstructed from memory to illustrate the detection logic.
+
+index=wineventlog source="*PowerShell*" EventCode=4104
+| search ScriptBlockText="*-enc*" OR ScriptBlockText="*EncodedCommand*"
+         OR ScriptBlockText="*FromBase64String*" OR ScriptBlockText="*DownloadString*"
+         OR ScriptBlockText="*IEX*"
+| stats count values(ScriptBlockText) AS commands BY host, user
+| eval mitre_technique="T1059.001 - PowerShell", severity="high"
