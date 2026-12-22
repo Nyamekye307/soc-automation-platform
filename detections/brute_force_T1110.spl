@@ -1,0 +1,11 @@
+| Detection 1: Brute-force login (MITRE ATT&CK T1110)
+| Logic: many failed logons (4625) from one source, followed by a successful logon (4624)
+| Note: reconstructed from memory to illustrate the detection logic.
+
+index=wineventlog (EventCode=4625 OR EventCode=4624)
+| bin _time span=10m
+| stats count(eval(EventCode=4625)) AS failed_logons
+        count(eval(EventCode=4624)) AS successful_logons
+        BY _time, src_ip, user
+| where failed_logons >= 5 AND successful_logons >= 1
+| eval mitre_technique="T1110 - Brute Force", severity="high"
